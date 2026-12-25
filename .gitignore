@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local docs and Cursor config
+docs/
+.cursor/
+
+# Local secrets / machine-specific config
+src/main/resources/application-dev.properties

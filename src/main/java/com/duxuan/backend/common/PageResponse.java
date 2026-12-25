@@ -1,0 +1,16 @@
+package com.duxuan.backend.common;
+
+import java.util.List;
+import lombok.Builder;
+import lombok.Getter;
+
+@Getter
+@Builder
+public class PageResponse<T> {
+
+	private final List<T> items;
+	private final int page;
+	private final int size;
+	private final long totalItems;
+	private final int totalPages;
+}
