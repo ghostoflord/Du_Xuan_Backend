@@ -14,6 +14,6 @@ public class OpenApiConfig {
 				.info(new Info()
 						.title("Du Xuân API")
 						.version("v0")
-						.description("REST API nền tảng Du Xuân. JWT sẽ được bổ sung ở Giai đoạn 1."));
+						.description("REST API nền tảng Du Xuân. Giai đoạn 1: đăng ký, đăng nhập JWT (cookie httpOnly), hồ sơ User và quản trị User."));
 	}
 }

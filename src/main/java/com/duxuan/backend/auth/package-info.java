@@ -1,4 +1,4 @@
 /**
- * Đăng ký, đăng nhập và JWT. Triển khai ở Giai đoạn 1.
+ * Đăng ký, đăng nhập và JWT cookie httpOnly.
  */
 package com.duxuan.backend.auth;
