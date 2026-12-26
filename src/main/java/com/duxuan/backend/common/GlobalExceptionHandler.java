@@ -5,9 +5,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -32,6 +34,16 @@ public class GlobalExceptionHandler {
 		ApiError error = ApiError.builder()
 				.code(ErrorCode.VALIDATION_ERROR)
 				.details(details)
+				.build();
+		return ResponseEntity.badRequest()
+				.body(ApiResponse.fail("Dữ liệu không hợp lệ", error));
+	}
+
+	@ExceptionHandler({MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class})
+	public ResponseEntity<ApiResponse<Void>> handleBadRequest(Exception ex) {
+		ApiError error = ApiError.builder()
+				.code(ErrorCode.BAD_REQUEST)
+				.details(List.of("Dữ liệu gửi lên không hợp lệ"))
 				.build();
 		return ResponseEntity.badRequest()
 				.body(ApiResponse.fail("Dữ liệu không hợp lệ", error));
