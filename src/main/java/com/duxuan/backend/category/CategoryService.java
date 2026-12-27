@@ -21,9 +21,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class CategoryService {
 
 	private final CategoryRepository categoryRepository;
+	private final com.duxuan.backend.destination.DestinationRepository destinationRepository;
 
-	public CategoryService(CategoryRepository categoryRepository) {
+	public CategoryService(
+			CategoryRepository categoryRepository,
+			com.duxuan.backend.destination.DestinationRepository destinationRepository) {
 		this.categoryRepository = categoryRepository;
+		this.destinationRepository = destinationRepository;
 	}
 
 	@Transactional(readOnly = true)
@@ -88,6 +92,12 @@ public class CategoryService {
 	@Transactional
 	public void delete(Long id) {
 		Category category = requireCategory(id);
+		if (destinationRepository.existsByCategories_Id(id)) {
+			throw new BusinessException(
+					ErrorCode.CONFLICT,
+					"Không thể xóa danh mục đang được địa điểm sử dụng",
+					HttpStatus.CONFLICT);
+		}
 		categoryRepository.delete(category);
 	}
 

@@ -38,3 +38,6 @@ docs/
 
 # Local secrets / machine-specific config
 src/main/resources/application-dev.properties
+
+# Local uploaded destination images
+uploads/

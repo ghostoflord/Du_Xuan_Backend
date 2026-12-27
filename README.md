@@ -42,8 +42,12 @@ Tài khoản ADMIN được tạo khi khởi động nếu chưa có:
 - Avatar hiện chỉ lưu URL, chưa upload ảnh.
 - Admin khóa/mở khóa User (`ACTIVE`/`BLOCKED`), không xóa vật lý.
 - Chưa đổi mật khẩu trong MVP.
-- Giai đoạn 2 chưa seed tỉnh/thành vì phạm vi địa lý còn mở.
 - Giai đoạn 2 seed 5 danh mục từ đề xuất: thiên nhiên, văn hóa – tâm linh, vui chơi, ẩm thực, check-in.
+- Phạm vi dữ liệu mẫu Giai đoạn 3: miền Bắc. Schema vẫn hỗ trợ toàn quốc.
+- Quyền đăng địa điểm MVP: chỉ Admin biên tập và xuất bản.
+- Ảnh địa điểm upload local vào thư mục `uploads/`, DB lưu `image_url`. Tối đa 5MB, JPEG/PNG/WEBP.
+- Không xóa vật lý địa điểm; Admin đổi `DRAFT` / `PUBLISHED` / `INACTIVE`.
+- Giá vé và giờ mở cửa dữ liệu mẫu để trống vì chưa xác minh.
 
 ## API Giai đoạn 1
 
@@ -80,7 +84,27 @@ Public chỉ trả tỉnh `ACTIVE`. Danh mục không có cột status trong thi
 | PUT | `/api/admin/categories/{id}` | ADMIN |
 | DELETE | `/api/admin/categories/{id}` | ADMIN |
 
-Không xóa tỉnh. Admin đổi `ACTIVE`/`INACTIVE`. Khi có bảng `destinations`, khóa ngoại sẽ RESTRICT nếu tỉnh còn địa điểm.
+Không xóa tỉnh. Admin đổi `ACTIVE`/`INACTIVE`. Khóa ngoại `destinations.province_id` RESTRICT nếu tỉnh còn địa điểm.
+
+## API Giai đoạn 3
+
+Public chỉ trả địa điểm `PUBLISHED` thuộc tỉnh `ACTIVE`. Địa điểm mới tạo ở trạng thái `DRAFT`.
+
+| Method | Endpoint | Quyền |
+| --- | --- | --- |
+| GET | `/api/destinations` | Public |
+| GET | `/api/destinations/{id}` | Public |
+| GET | `/uploads/**` | Public |
+| GET | `/api/admin/destinations` | ADMIN |
+| GET | `/api/admin/destinations/{id}` | ADMIN |
+| POST | `/api/admin/destinations` | ADMIN |
+| PUT | `/api/admin/destinations/{id}` | ADMIN |
+| PATCH | `/api/admin/destinations/{id}/status` | ADMIN |
+| POST | `/api/admin/destinations/{id}/images` | ADMIN |
+| PATCH | `/api/admin/destinations/{id}/images/{imageId}` | ADMIN |
+| DELETE | `/api/admin/destinations/{id}/images/{imageId}` | ADMIN |
+
+Query danh sách: `q`, `provinceId`, `categoryId`, `page`, `size`. Admin thêm `status`.
 
 ## Kiểm thử
 
