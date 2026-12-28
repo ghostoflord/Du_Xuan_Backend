@@ -72,6 +72,43 @@ class ItineraryApiTests {
 	}
 
 	@Test
+	void rejectsCoercedValuesAndReturnsConsistentRequestErrors() throws Exception {
+		long trip = createTrip(owner);
+		String base = "/api/itineraries/" + trip;
+		for (Map<String, Object> change : List.<Map<String, Object>>of(
+				Map.of("numberOfPeople", 1.5),
+				Map.of("numberOfPeople", 99999999999L),
+				Map.of("status", 1),
+				Map.of("status", "1"),
+				Map.of("status", "UNKNOWN"))) {
+			Map<String, Object> body = tripPayload();
+			body.putAll(change);
+			send(put(base), owner, body)
+					.andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.success").value(false));
+		}
+		Map<String, Object> valid = tripPayload();
+		valid.put("status", "ACTIVE");
+		send(put(base), owner, valid)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.status").value("ACTIVE"));
+
+		Map<String, Object> item = itemPayload(destinations.get(0), "2027-02-10");
+		item.put("plannedDuration", 2.5);
+		send(post(base + "/items"), owner, item).andExpect(status().isBadRequest());
+
+		mockMvc.perform(patch(base).cookie(owner))
+				.andExpect(status().isMethodNotAllowed())
+				.andExpect(jsonPath("$.success").value(false));
+		mockMvc.perform(post("/api/itineraries").cookie(owner)
+						.contentType(MediaType.TEXT_PLAIN).content("invalid"))
+				.andExpect(status().isUnsupportedMediaType())
+				.andExpect(jsonPath("$.success").value(false));
+		mockMvc.perform(get(base).cookie(new Cookie("duxuan_access_token", "invalid-token")))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void ownerManagesTripAndDailyItems() throws Exception {
 		long trip = createTrip(owner);
 		String base = "/api/itineraries/" + trip;

@@ -41,3 +41,9 @@ src/main/resources/application-dev.properties
 
 # Local uploaded destination images
 uploads/
+
+# Docker environment and backups
+.env
+.env.*
+!.env.example
+backups/

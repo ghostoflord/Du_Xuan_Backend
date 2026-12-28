@@ -27,7 +27,9 @@ public final class ItineraryDtos {
 			LocalDate endDate,
 			@NotNull(message = "Số người không được để trống")
 			@Min(value = 1, message = "Số người phải lớn hơn 0")
+			@tools.jackson.databind.annotation.JsonDeserialize(using = ItineraryDeserializers.StrictInteger.class)
 			Integer numberOfPeople,
+			@tools.jackson.databind.annotation.JsonDeserialize(using = ItineraryDeserializers.StrictStatus.class)
 			ItineraryStatus status) {
 	}
 
@@ -38,6 +40,7 @@ public final class ItineraryDtos {
 			LocalDate visitDate,
 			LocalTime plannedStartTime,
 			@Min(value = 1, message = "Thời lượng phải lớn hơn 0 phút")
+			@tools.jackson.databind.annotation.JsonDeserialize(using = ItineraryDeserializers.StrictInteger.class)
 			Integer plannedDuration,
 			@Size(max = 5000, message = "Ghi chú tối đa 5000 ký tự")
 			String note) {

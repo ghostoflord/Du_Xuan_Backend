@@ -165,6 +165,64 @@ Danh sách và tổng hợp chi phí nhận bộ lọc `expenseType` (`PLANNED`,
 
 Địa điểm yêu thích hoặc điểm tham quan không còn công bố sẽ ẩn thông tin chi tiết. Điểm thiếu hoặc sai tọa độ trả về tọa độ `null`. Thêm và bỏ lưu yêu thích nhiều lần không tạo dữ liệu trùng.
 
+## Triển khai Giai đoạn 7 bằng Docker
+
+Đặt hai repo cạnh nhau: `duxuan_backend` và `duxuan_frontend`. Nếu Frontend ở vị trí khác, đổi `FRONTEND_CONTEXT`. Nginx phục vụ Frontend và chuyển `/api`, `/uploads` tới Backend trên cùng domain. MySQL và Backend không mở cổng ra ngoài.
+
+1. Trong `duxuan_backend`, sao chép `.env.example` thành `.env`.
+2. Thay các giá trị `CHANGE_...`. Tạo JWT secret bằng `openssl rand -hex 32`. Mật khẩu Admin production cần ít nhất 12 ký tự.
+3. Chạy:
+
+```bash
+docker compose up -d --build --wait
+```
+
+Mở `http://localhost`. Nếu đổi `HTTP_PORT`, đổi luôn `CORS_ALLOWED_ORIGINS`. Flyway tự tạo database và dữ liệu mẫu miền Bắc hiện có. Database Docker là database mới, không tự sao chép dữ liệu MySQL local.
+
+### HTTPS trên VPS
+
+Trỏ DNS của domain về VPS và mở cổng 80, 443.
+
+1. Trong `.env`, đặt `DOMAIN`, `HTTP_PORT=80`, `HTTPS_PORT=443`, `CORS_ALLOWED_ORIGINS=https://ten-domain`. Giữ `HTTPS_ENABLED=false` và chạy `docker compose up -d --build`.
+2. Cấp chứng chỉ lần đầu:
+
+```bash
+docker compose --profile https run --rm --entrypoint certbot certbot certonly --webroot -w /var/www/certbot -d ten-domain --email email@example.com --agree-tos --no-eff-email
+```
+
+3. Đặt `HTTPS_ENABLED=true`, `COOKIE_SECURE=true`, rồi chạy:
+
+```bash
+docker compose --profile https up -d --build
+```
+
+Certbot tự gia hạn. Thêm cron trên VPS để Nginx nạp chứng chỉ mới, ví dụ `0 3 * * * cd /duong-dan/duxuan_backend && docker compose exec -T frontend nginx -s reload`.
+
+Profile `prod` từ chối khởi động nếu JWT secret quá ngắn, mật khẩu Admin không an toàn hoặc CORS dùng `*`. Swagger được tắt trong production.
+
+### Sao lưu và khôi phục
+
+Service `backup` sao lưu database và ảnh khi khởi động và sau mỗi 24 giờ vào `backups/`, mặc định giữ 14 ngày. Nên chép thêm bản sao lưu sang máy khác.
+
+```bash
+docker compose exec -T backup /bin/bash /usr/local/bin/duxuan-backup once
+```
+
+Khôi phục trên Linux, thay tên file tương ứng. Thao tác này ghi đè dữ liệu hiện có:
+
+```bash
+docker compose stop backend
+gunzip -c backups/duxuan-YYYYMMDD-HHMMSS.sql.gz | docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot "$MYSQL_DATABASE"'
+docker compose run --rm --no-deps --user root --entrypoint sh -v "$PWD/backups:/restore:ro" backend -c 'tar -xzf /restore/uploads-YYYYMMDD-HHMMSS.tar.gz -C /app/uploads && chown -R duxuan:duxuan /app/uploads'
+docker compose start backend
+```
+
+### GitHub Actions
+
+Workflow chạy test và build cho pull request, nhánh `master` và `feature/**`. Để triển khai lên VPS, tạo GitHub Environment `production` trong cả hai repo với secrets: `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_DEPLOY_PATH`. Thư mục `VPS_DEPLOY_PATH` chứa hai repo đã clone và file `.env` của Backend. Chạy thủ công workflow trên nhánh `master` và chọn `deploy`.
+
+Dữ liệu mẫu hiện có trong các migration. Trước khi phát hành, Admin cần xác minh giá vé, giờ mở cửa và thông tin địa điểm, lễ hội qua trang quản trị.
+
 ## Kiểm thử
 
 ```powershell
