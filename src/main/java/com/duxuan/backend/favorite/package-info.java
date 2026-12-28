@@ -1,4 +1,4 @@
 /**
- * Địa điểm yêu thích. Triển khai ở Giai đoạn 6.
+ * Địa điểm yêu thích của người dùng. Giai đoạn 6.
  */
 package com.duxuan.backend.favorite;

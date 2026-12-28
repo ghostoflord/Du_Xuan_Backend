@@ -1,4 +1,4 @@
 /**
- * Khoản chi. Triển khai ở Giai đoạn 6.
+ * Khoản chi và tổng hợp chi phí của lịch trình. Giai đoạn 6.
  */
 package com.duxuan.backend.expense;
