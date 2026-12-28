@@ -48,6 +48,8 @@ Tài khoản ADMIN được tạo khi khởi động nếu chưa có:
 - Ảnh địa điểm upload local vào thư mục `uploads/`, DB lưu `image_url`. Tối đa 5MB, JPEG/PNG/WEBP.
 - Không xóa vật lý địa điểm; Admin đổi `DRAFT` / `PUBLISHED` / `INACTIVE`.
 - Giá vé và giờ mở cửa dữ liệu mẫu để trống vì chưa xác minh.
+- Lễ hội MVP: một khoảng `start_date`/`end_date`, chưa có `festival_occurrences`.
+- Ảnh lễ hội upload local, DB lưu `image_url`. Trạng thái `DRAFT` / `PUBLISHED` / `CANCELLED`.
 
 ## API Giai đoạn 1
 
@@ -105,6 +107,23 @@ Public chỉ trả địa điểm `PUBLISHED` thuộc tỉnh `ACTIVE`. Địa đ
 | DELETE | `/api/admin/destinations/{id}/images/{imageId}` | ADMIN |
 
 Query danh sách: `q`, `provinceId`, `categoryId`, `page`, `size`. Admin thêm `status`.
+
+## API Giai đoạn 4
+
+Public chỉ trả lễ hội `PUBLISHED`. Lễ hội mới tạo ở trạng thái `DRAFT`. MVP lưu một khoảng `start_date`/`end_date`, chưa quản lý nhiều kỳ theo năm.
+
+| Method | Endpoint | Quyền |
+| --- | --- | --- |
+| GET | `/api/festivals` | Public |
+| GET | `/api/festivals/{id}` | Public |
+| GET | `/api/admin/festivals` | ADMIN |
+| GET | `/api/admin/festivals/{id}` | ADMIN |
+| POST | `/api/admin/festivals` | ADMIN |
+| PUT | `/api/admin/festivals/{id}` | ADMIN |
+| PATCH | `/api/admin/festivals/{id}/status` | ADMIN |
+| POST | `/api/admin/festivals/{id}/image` | ADMIN |
+
+Query danh sách: `q`, `page`, `size`. Admin thêm `status`. Ảnh lễ hội upload local, tối đa 5MB. Không xóa vật lý; Admin đổi `DRAFT` / `PUBLISHED` / `CANCELLED`.
 
 ## Kiểm thử
 

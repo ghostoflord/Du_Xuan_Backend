@@ -50,6 +50,7 @@ public class SecurityConfig {
 								"/api/provinces", "/api/provinces/**",
 								"/api/categories", "/api/categories/**",
 								"/api/destinations", "/api/destinations/**",
+								"/api/festivals", "/api/festivals/**",
 								"/uploads/**")
 						.permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")

@@ -24,9 +24,18 @@ public class LocalImageStorage {
 	public LocalImageStorage(@Value("${app.upload.dir:uploads}") String uploadDir) throws IOException {
 		this.uploadRoot = Path.of(uploadDir).toAbsolutePath().normalize();
 		Files.createDirectories(this.uploadRoot.resolve("destinations"));
+		Files.createDirectories(this.uploadRoot.resolve("festivals"));
 	}
 
 	public String storeDestinationImage(MultipartFile file) {
+		return storeImage(file, "destinations");
+	}
+
+	public String storeFestivalImage(MultipartFile file) {
+		return storeImage(file, "festivals");
+	}
+
+	private String storeImage(MultipartFile file, String folder) {
 		if (file == null || file.isEmpty()) {
 			throw new BusinessException(ErrorCode.BAD_REQUEST, "File ảnh không được để trống", HttpStatus.BAD_REQUEST);
 		}
@@ -44,7 +53,7 @@ public class LocalImageStorage {
 			default -> ".jpg";
 		};
 		String filename = UUID.randomUUID() + extension;
-		Path destination = uploadRoot.resolve("destinations").resolve(filename).normalize();
+		Path destination = uploadRoot.resolve(folder).resolve(filename).normalize();
 		if (!destination.startsWith(uploadRoot)) {
 			throw new BusinessException(ErrorCode.BAD_REQUEST, "Đường dẫn ảnh không hợp lệ", HttpStatus.BAD_REQUEST);
 		}
@@ -53,11 +62,12 @@ public class LocalImageStorage {
 		} catch (IOException ex) {
 			throw new BusinessException(ErrorCode.INTERNAL_ERROR, "Không lưu được ảnh", HttpStatus.INTERNAL_SERVER_ERROR);
 		}
-		return "/uploads/destinations/" + filename;
+		return "/uploads/" + folder + "/" + filename;
 	}
 
 	public void deleteIfLocal(String imageUrl) {
-		if (imageUrl == null || !imageUrl.startsWith("/uploads/destinations/")) {
+		if (imageUrl == null
+				|| !(imageUrl.startsWith("/uploads/destinations/") || imageUrl.startsWith("/uploads/festivals/"))) {
 			return;
 		}
 		Path file = uploadRoot.resolve(imageUrl.substring("/uploads/".length())).normalize();

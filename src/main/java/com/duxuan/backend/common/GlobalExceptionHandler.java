@@ -49,6 +49,30 @@ public class GlobalExceptionHandler {
 				.body(ApiResponse.fail("Dữ liệu không hợp lệ", error));
 	}
 
+	@ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+	public ResponseEntity<ApiResponse<Void>> handleMaxUploadSize(Exception ex) {
+		String message = "Ảnh tối đa 5MB";
+		ApiError error = ApiError.builder()
+				.code(ErrorCode.BAD_REQUEST)
+				.details(List.of(message))
+				.build();
+		return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+				.body(ApiResponse.fail(message, error));
+	}
+
+	@ExceptionHandler({
+			org.springframework.web.servlet.resource.NoResourceFoundException.class,
+			org.springframework.web.servlet.NoHandlerFoundException.class})
+	public ResponseEntity<ApiResponse<Void>> handleNoResource(Exception ex) {
+		String message = "Không tìm thấy tài nguyên";
+		ApiError error = ApiError.builder()
+				.code(ErrorCode.NOT_FOUND)
+				.details(List.of(message))
+				.build();
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				.body(ApiResponse.fail(message, error));
+	}
+
 	@ExceptionHandler(Exception.class)
 	public ResponseEntity<ApiResponse<Void>> handleUnknown(Exception ex) {
 		log.error("Unhandled exception", ex);
