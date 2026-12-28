@@ -55,6 +55,7 @@ public class SecurityConfig {
 						.permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.requestMatchers("/api/itineraries", "/api/itineraries/**").hasAnyRole("USER", "ADMIN")
+						.requestMatchers("/api/favorites", "/api/favorites/**").hasAnyRole("USER", "ADMIN")
 						.anyRequest().authenticated())
 				.exceptionHandling(handling -> handling
 						.authenticationEntryPoint(authenticationEntryPoint(objectMapper))

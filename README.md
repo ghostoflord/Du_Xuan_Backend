@@ -143,6 +143,28 @@ Migration `V6__create_itineraries.sql` tạo `itineraries` và `itinerary_items`
 
 Ngày tham quan phải nằm trong khoảng ngày của chuyến đi. Nếu đổi ngày chuyến đi khiến một điểm nằm ngoài khoảng mới, API từ chối cập nhật. Xóa lịch trình không xóa địa điểm.
 
+## API Giai đoạn 6
+
+Migration `V7__create_expenses_favorites.sql` tạo `expenses` và `favorites`. Tất cả API dưới đây yêu cầu đăng nhập và chỉ truy cập dữ liệu của chính người dùng.
+
+| Method | Endpoint | Mục đích |
+| --- | --- | --- |
+| GET | /api/itineraries/{itineraryId}/expenses | Danh sách khoản chi |
+| GET | /api/itineraries/{itineraryId}/expenses/summary | Tổng chi phí theo chuyến đi và nhóm |
+| GET | /api/itineraries/{itineraryId}/expenses/{expenseId} | Chi tiết khoản chi |
+| POST | /api/itineraries/{itineraryId}/expenses | Thêm khoản chi |
+| PUT | /api/itineraries/{itineraryId}/expenses/{expenseId} | Sửa khoản chi |
+| DELETE | /api/itineraries/{itineraryId}/expenses/{expenseId} | Xóa khoản chi |
+| GET | /api/itineraries/{id}/map | Các điểm tham quan và tọa độ để hiển thị bản đồ |
+| GET | /api/favorites | Danh sách địa điểm yêu thích (`page`, `size`) |
+| GET | /api/favorites/ids | ID các địa điểm đã lưu |
+| POST | /api/favorites/{destinationId} | Lưu địa điểm đã công bố |
+| DELETE | /api/favorites/{destinationId} | Bỏ lưu địa điểm |
+
+Danh sách và tổng hợp chi phí nhận bộ lọc `expenseType` (`PLANNED`, `ACTUAL`) và `category` (`TRANSPORT`, `FOOD`, `TICKET`, `HOTEL`, `OTHER`). Số tiền không âm. Ngày chi có thể nằm ngoài thời gian chuyến đi để ghi nhận khoản thanh toán trước. Xóa lịch trình sẽ xóa các khoản chi của lịch trình đó.
+
+Địa điểm yêu thích hoặc điểm tham quan không còn công bố sẽ ẩn thông tin chi tiết. Điểm thiếu hoặc sai tọa độ trả về tọa độ `null`. Thêm và bỏ lưu yêu thích nhiều lần không tạo dữ liệu trùng.
+
 ## Kiểm thử
 
 ```powershell
