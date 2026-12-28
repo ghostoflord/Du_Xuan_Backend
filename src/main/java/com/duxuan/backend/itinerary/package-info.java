@@ -1,4 +1,4 @@
 /**
- * Lịch trình và itinerary_items. Triển khai ở Giai đoạn 5.
+ * Lịch trình cá nhân và itinerary_items. Giai đoạn 5.
  */
 package com.duxuan.backend.itinerary;

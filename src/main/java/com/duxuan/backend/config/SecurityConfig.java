@@ -54,6 +54,7 @@ public class SecurityConfig {
 								"/uploads/**")
 						.permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
+						.requestMatchers("/api/itineraries", "/api/itineraries/**").hasAnyRole("USER", "ADMIN")
 						.anyRequest().authenticated())
 				.exceptionHandling(handling -> handling
 						.authenticationEntryPoint(authenticationEntryPoint(objectMapper))
