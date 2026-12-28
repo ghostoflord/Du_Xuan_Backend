@@ -125,6 +125,24 @@ Public chỉ trả lễ hội `PUBLISHED`. Lễ hội mới tạo ở trạng th
 
 Query danh sách: `q`, `page`, `size`. Admin thêm `status`. Ảnh lễ hội upload local, tối đa 5MB. Không xóa vật lý; Admin đổi `DRAFT` / `PUBLISHED` / `CANCELLED`.
 
+## API Giai đoạn 5
+
+Migration `V6__create_itineraries.sql` tạo `itineraries` và `itinerary_items`. Mọi API yêu cầu đăng nhập và chỉ chủ sở hữu được truy cập lịch trình của mình, kể cả với tài khoản Admin. MVP chỉ hỗ trợ lịch trình riêng tư; chia sẻ để phiên bản sau.
+
+| Method | Endpoint | Mục đích |
+| --- | --- | --- |
+| GET | /api/itineraries/my | Danh sách lịch trình của tôi (`page`, `size`) |
+| POST | /api/itineraries | Tạo lịch trình |
+| GET | /api/itineraries/{id} | Chi tiết lịch trình và các điểm tham quan |
+| PUT | /api/itineraries/{id} | Sửa lịch trình |
+| DELETE | /api/itineraries/{id} | Xóa lịch trình và các điểm tham quan trong đó |
+| POST | /api/itineraries/{id}/items | Thêm địa điểm đã công bố |
+| PUT | /api/itineraries/{id}/items/{itemId} | Sửa ngày, giờ, thời lượng, ghi chú hoặc địa điểm |
+| DELETE | /api/itineraries/{id}/items/{itemId} | Xóa điểm tham quan |
+| PUT | /api/itineraries/{id}/items/order | Sắp xếp lại các điểm trong một ngày (`visitDate`, `itemIds`) |
+
+Ngày tham quan phải nằm trong khoảng ngày của chuyến đi. Nếu đổi ngày chuyến đi khiến một điểm nằm ngoài khoảng mới, API từ chối cập nhật. Xóa lịch trình không xóa địa điểm.
+
 ## Kiểm thử
 
 ```powershell
