@@ -1,0 +1,14 @@
+.git
+.idea
+.vscode
+.cursor
+docs
+target
+uploads
+logs
+*.log
+.env
+.env.*
+!.env.example
+backups
+**/application-dev.properties
