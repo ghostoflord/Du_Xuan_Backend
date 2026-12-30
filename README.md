@@ -43,7 +43,7 @@ Tài khoản ADMIN được tạo khi khởi động nếu chưa có:
 - Admin khóa/mở khóa User (`ACTIVE`/`BLOCKED`), không xóa vật lý.
 - Chưa đổi mật khẩu trong MVP.
 - Giai đoạn 2 seed 5 danh mục từ đề xuất: thiên nhiên, văn hóa – tâm linh, vui chơi, ẩm thực, check-in.
-- Phạm vi dữ liệu mẫu Giai đoạn 3: miền Bắc. Schema vẫn hỗ trợ toàn quốc.
+- Phạm vi dữ liệu mẫu: 34 tỉnh/thành theo danh mục từ 1/7/2025. Có 10 địa điểm `PUBLISHED` và 321 địa điểm `DRAFT` toàn quốc; khách chỉ thấy nội dung đã công bố.
 - Quyền đăng địa điểm MVP: chỉ Admin biên tập và xuất bản.
 - Ảnh địa điểm upload local vào thư mục `uploads/`, DB lưu `image_url`. Tối đa 5MB, JPEG/PNG/WEBP.
 - Không xóa vật lý địa điểm; Admin đổi `DRAFT` / `PUBLISHED` / `INACTIVE`.
@@ -177,7 +177,7 @@ Danh sách và tổng hợp chi phí nhận bộ lọc `expenseType` (`PLANNED`,
 docker compose up -d --build --wait
 ```
 
-Mở `http://localhost`. Nếu đổi `HTTP_PORT`, đổi luôn `CORS_ALLOWED_ORIGINS`. Flyway tự tạo database và dữ liệu mẫu miền Bắc hiện có. Database Docker là database mới, không tự sao chép dữ liệu MySQL local.
+Mở `http://localhost`. Nếu đổi `HTTP_PORT`, đổi luôn `CORS_ALLOWED_ORIGINS`. Flyway tự tạo database và dữ liệu mẫu hiện có. Database Docker là database mới, không tự sao chép dữ liệu MySQL local.
 
 ### HTTPS trên VPS
 
