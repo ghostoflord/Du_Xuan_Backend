@@ -25,6 +25,7 @@ public class LocalImageStorage {
 		this.uploadRoot = Path.of(uploadDir).toAbsolutePath().normalize();
 		Files.createDirectories(this.uploadRoot.resolve("destinations"));
 		Files.createDirectories(this.uploadRoot.resolve("festivals"));
+		Files.createDirectories(this.uploadRoot.resolve("avatars"));
 	}
 
 	public String storeDestinationImage(MultipartFile file) {
@@ -33,6 +34,10 @@ public class LocalImageStorage {
 
 	public String storeFestivalImage(MultipartFile file) {
 		return storeImage(file, "festivals");
+	}
+
+	public String storeAvatarImage(MultipartFile file) {
+		return storeImage(file, "avatars");
 	}
 
 	private String storeImage(MultipartFile file, String folder) {
@@ -67,7 +72,9 @@ public class LocalImageStorage {
 
 	public void deleteIfLocal(String imageUrl) {
 		if (imageUrl == null
-				|| !(imageUrl.startsWith("/uploads/destinations/") || imageUrl.startsWith("/uploads/festivals/"))) {
+				|| !(imageUrl.startsWith("/uploads/destinations/")
+						|| imageUrl.startsWith("/uploads/festivals/")
+						|| imageUrl.startsWith("/uploads/avatars/"))) {
 			return;
 		}
 		Path file = uploadRoot.resolve(imageUrl.substring("/uploads/".length())).normalize();
